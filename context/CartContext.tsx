@@ -211,6 +211,7 @@ function syncCartWithCatalog(rawItems: unknown): CartItem[] {
 
 const defaultDeliveryAddress: DeliveryAddress = {
   fullName: "",
+  email: "",
   phoneNumber: "",
   flatBuilding: "",
   streetArea: "",
@@ -243,7 +244,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       const savedAddr = localStorage.getItem(ADDRESS_STORAGE_KEY);
       if (savedAddr) {
         const parsed = JSON.parse(savedAddr);
-        setDeliveryAddress(parsed);
+        setDeliveryAddress({ ...defaultDeliveryAddress, ...parsed });
         if (parsed.pincode) setPincode(parsed.pincode);
       }
       const savedMsg = localStorage.getItem(MESSAGE_STORAGE_KEY);

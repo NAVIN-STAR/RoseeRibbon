@@ -35,20 +35,22 @@ export function getSingleProductWhatsAppUrl(
 }
 
 /**
- * Creates a WhatsApp URL for a complete Gift Bag / Cart checkout including custom hampers
+ * Generates a compact, readable Rosee Ribbon Order ID (e.g. RR-261206-4821)
  */
-export function getCartOrderWhatsAppUrl(
-  items: CartItem[],
-  customCardMessage: string = "",
-  deliveryAddress?: DeliveryAddress | string,
-  phone: string = ROSEE_RIBBON_WHATSAPP_NUMBER
-): string {
-  const subtotal = items.reduce((sum, item) => {
-    const unitPrice = item.selectedVariant ? item.selectedVariant.price : item.product.basePrice;
-    return sum + unitPrice * item.quantity;
-  }, 0);
+export function generateOrderId(): string {
+  const now = new Date();
+  const yy = String(now.getFullYear()).slice(-2);
+  const mm = String(now.getMonth() + 1).padStart(2, "0");
+  const dd = String(now.getDate()).padStart(2, "0");
+  const rand = Math.floor(1000 + Math.random() * 9000);
+  return `RR-${yy}${mm}${dd}-${rand}`;
+}
 
-  const formattedItems = items
+/**
+ * Formats cart items into plain-text summary lines for WhatsApp & Google Sheet logging.
+ */
+export function formatOrderItemsSummary(items: CartItem[]): string {
+  return items
     .map((item, idx) => {
       const unitPrice = item.selectedVariant ? item.selectedVariant.price : item.product.basePrice;
 
@@ -91,12 +93,31 @@ export function getCartOrderWhatsAppUrl(
 
       // Standard Product item
       const variantStr = item.selectedVariant ? ` (${item.selectedVariant.name})` : "";
-      const cardNoteStr = item.customCardMessage && item.customCardMessage.trim()
-        ? `\n   💌 *Card Message:* "${item.customCardMessage.trim()}"`
-        : "";
+      const cardNoteStr =
+        item.customCardMessage && item.customCardMessage.trim()
+          ? `\n   💌 *Card Message:* "${item.customCardMessage.trim()}"`
+          : "";
       return `${idx + 1}. *${item.product.name}*${variantStr}${cardNoteStr}\n   • Qty: ${item.quantity} × ${formatPrice(unitPrice)} = ${formatPrice(unitPrice * item.quantity)}`;
     })
     .join("\n\n");
+}
+
+/**
+ * Creates a WhatsApp URL for a complete Gift Bag / Cart checkout including custom hampers
+ */
+export function getCartOrderWhatsAppUrl(
+  items: CartItem[],
+  customCardMessage: string = "",
+  deliveryAddress?: DeliveryAddress | string,
+  orderId?: string,
+  phone: string = ROSEE_RIBBON_WHATSAPP_NUMBER
+): string {
+  const subtotal = items.reduce((sum, item) => {
+    const unitPrice = item.selectedVariant ? item.selectedVariant.price : item.product.basePrice;
+    return sum + unitPrice * item.quantity;
+  }, 0);
+
+  const formattedItems = formatOrderItemsSummary(items);
 
   const deliveryFee = items.length === 0 ? 0 : subtotal >= 999 ? 0 : 100;
   const orderTotal = subtotal + deliveryFee;
@@ -104,6 +125,7 @@ export function getCartOrderWhatsAppUrl(
 
   const messageParts = [
     `🌸 *ROSEE RIBBON — NEW ORDER* 🌸`,
+    ...(orderId ? [`🆔 *Order ID:* #${orderId}`] : []),
     `Hello! I'd like to place an order from your website:`,
     ``,
     `*Order Items:*`,
@@ -125,6 +147,7 @@ export function getCartOrderWhatsAppUrl(
     if (typeof deliveryAddress === "object") {
       const addrLines: string[] = [];
       if (deliveryAddress.fullName?.trim()) addrLines.push(`• *Recipient Name:* ${deliveryAddress.fullName.trim()}`);
+      if (deliveryAddress.email?.trim()) addrLines.push(`• *Email (For Confirmation):* ${deliveryAddress.email.trim()}`);
       if (deliveryAddress.phoneNumber?.trim()) addrLines.push(`• *Phone Number:* ${deliveryAddress.phoneNumber.trim()}`);
       if (deliveryAddress.flatBuilding?.trim()) addrLines.push(`• *Flat / House No. & Building:* ${deliveryAddress.flatBuilding.trim()}`);
       if (deliveryAddress.streetArea?.trim()) addrLines.push(`• *Street / Area / Landmark:* ${deliveryAddress.streetArea.trim()}`);

@@ -6,7 +6,8 @@ import { motion, AnimatePresence } from "framer-motion";
 import { X, Plus, Minus, Trash2, MessageCircle, Heart, Sparkles, MapPin, Package, Gift, Truck } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { formatPrice } from "@/lib/utils";
-import { getCartOrderWhatsAppUrl } from "@/lib/whatsapp";
+import { getCartOrderWhatsAppUrl, generateOrderId } from "@/lib/whatsapp";
+import { logOrderToGoogleSheet } from "@/lib/orderLogger";
 import { products } from "@/data/products";
 
 export function CartDrawer() {
@@ -34,14 +35,20 @@ export function CartDrawer() {
 
   const addressSectionRef = React.useRef<HTMLDivElement>(null);
   const nameInputRef = React.useRef<HTMLInputElement>(null);
+  const emailInputRef = React.useRef<HTMLInputElement>(null);
   const phoneInputRef = React.useRef<HTMLInputElement>(null);
   const flatInputRef = React.useRef<HTMLInputElement>(null);
   const pinInputRef = React.useRef<HTMLInputElement>(null);
   const cityInputRef = React.useRef<HTMLInputElement>(null);
 
-  // Address validation: Name, 10-digit Phone, Flat/Building, 5-6 digit PIN, City & State
+  const isEmailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(
+    deliveryAddress.email?.trim() || ""
+  );
+
+  // Address validation: Name, Email, 10-digit Phone, Flat/Building, 5-6 digit PIN, City & State
   const isAddressValid = Boolean(
     deliveryAddress.fullName?.trim() &&
+    isEmailValid &&
     deliveryAddress.phoneNumber?.replace(/\D/g, "").length >= 10 &&
     deliveryAddress.flatBuilding?.trim() &&
     deliveryAddress.pincode?.trim().length >= 5 &&
@@ -49,6 +56,7 @@ export function CartDrawer() {
   );
 
   const nameError = showAddressErrors && !deliveryAddress.fullName?.trim();
+  const emailError = showAddressErrors && !isEmailValid;
   const phoneError =
     showAddressErrors &&
     deliveryAddress.phoneNumber?.replace(/\D/g, "").length < 10;
@@ -56,6 +64,24 @@ export function CartDrawer() {
   const pinError =
     showAddressErrors && deliveryAddress.pincode?.trim().length < 5;
   const cityError = showAddressErrors && !deliveryAddress.cityState?.trim();
+
+  const focusFirstInvalidField = () => {
+    setShowAddressErrors(true);
+    addressSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+    if (!deliveryAddress.fullName?.trim()) {
+      nameInputRef.current?.focus();
+    } else if (!isEmailValid) {
+      emailInputRef.current?.focus();
+    } else if (deliveryAddress.phoneNumber?.replace(/\D/g, "").length < 10) {
+      phoneInputRef.current?.focus();
+    } else if (!deliveryAddress.flatBuilding?.trim()) {
+      flatInputRef.current?.focus();
+    } else if (deliveryAddress.pincode?.trim().length < 5) {
+      pinInputRef.current?.focus();
+    } else if (!deliveryAddress.cityState?.trim()) {
+      cityInputRef.current?.focus();
+    }
+  };
 
   // Lock body scroll when cart is open on mobile and desktop
   useEffect(() => {
@@ -72,23 +98,21 @@ export function CartDrawer() {
   const handleWhatsAppCheckout = () => {
     if (items.length === 0) return;
     if (!isAddressValid) {
-      setShowAddressErrors(true);
-      addressSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
-      if (!deliveryAddress.fullName?.trim()) {
-        nameInputRef.current?.focus();
-      } else if (deliveryAddress.phoneNumber?.replace(/\D/g, "").length < 10) {
-        phoneInputRef.current?.focus();
-      } else if (!deliveryAddress.flatBuilding?.trim()) {
-        flatInputRef.current?.focus();
-      } else if (deliveryAddress.pincode?.trim().length < 5) {
-        pinInputRef.current?.focus();
-      } else if (!deliveryAddress.cityState?.trim()) {
-        cityInputRef.current?.focus();
-      }
+      focusFirstInvalidField();
       return;
     }
     setIsSubmitting(true);
-    const url = getCartOrderWhatsAppUrl(items, customMessage, deliveryAddress);
+    const orderId = generateOrderId();
+    logOrderToGoogleSheet({
+      orderId,
+      items,
+      customCardMessage: customMessage,
+      deliveryAddress,
+      subtotal,
+      deliveryFee,
+      orderTotal,
+    });
+    const url = getCartOrderWhatsAppUrl(items, customMessage, deliveryAddress, orderId);
     window.open(url, "_blank", "noopener,noreferrer");
     setTimeout(() => setIsSubmitting(false), 1000);
   };
@@ -473,6 +497,30 @@ export function CartDrawer() {
                           </div>
                         </div>
 
+                        {/* Email Address (For Order Confirmation) */}
+                        <div>
+                          <label className="block text-[10px] font-bold uppercase text-[#553E41] mb-1">
+                            Email Address (For Confirmation) *
+                          </label>
+                          <input
+                            ref={emailInputRef}
+                            type="email"
+                            value={deliveryAddress.email}
+                            onChange={(e) => updateDeliveryAddress("email", e.target.value)}
+                            placeholder="e.g. name@example.com"
+                            className={`w-full text-xs p-2.5 rounded-xl border bg-[#FAF6F0] focus:outline-none text-[#14080A] font-medium placeholder:text-[#8C7A7C] transition-colors ${
+                              emailError
+                                ? "border-[#E53E3E] bg-[#FFF5F5] focus:border-[#E53E3E]"
+                                : "border-[#D5C7B7] focus:border-[#4A121A]"
+                            }`}
+                          />
+                          {emailError && (
+                            <p className="text-[10px] text-[#C53030] mt-1 font-semibold">
+                              * Valid email required for order confirmation
+                            </p>
+                          )}
+                        </div>
+
                         {/* Flat / Building */}
                         <div>
                           <label className="block text-[10px] font-bold uppercase text-[#553E41] mb-1">
@@ -611,21 +659,7 @@ export function CartDrawer() {
                       </div>
                       <button
                         type="button"
-                        onClick={() => {
-                          setShowAddressErrors(true);
-                          addressSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
-                          if (!deliveryAddress.fullName?.trim()) {
-                            nameInputRef.current?.focus();
-                          } else if (deliveryAddress.phoneNumber?.replace(/\D/g, "").length < 10) {
-                            phoneInputRef.current?.focus();
-                          } else if (!deliveryAddress.flatBuilding?.trim()) {
-                            flatInputRef.current?.focus();
-                          } else if (deliveryAddress.pincode?.trim().length < 5) {
-                            pinInputRef.current?.focus();
-                          } else if (!deliveryAddress.cityState?.trim()) {
-                            cityInputRef.current?.focus();
-                          }
-                        }}
+                        onClick={focusFirstInvalidField}
                         className="text-[10px] sm:text-[11px] font-bold text-[#8C1D2A] underline hover:text-[#4A121A] shrink-0"
                       >
                         Fill Address ↑

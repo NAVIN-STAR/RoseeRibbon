@@ -85,6 +85,7 @@ export interface CartItem {
 
 export interface DeliveryAddress {
   fullName: string;
+  email: string;
   phoneNumber: string;
   flatBuilding: string;
   streetArea: string;
