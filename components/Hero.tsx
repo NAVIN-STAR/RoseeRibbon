@@ -27,13 +27,13 @@ export function Hero() {
         {/* Editorial Heading (No sparkles, no AI pseudo-poetry) */}
         <div className="text-center max-w-3xl mx-auto mb-12 md:mb-16">
           <h1 className="font-serif text-4xl sm:text-6xl md:text-7xl font-medium sm:font-semibold text-[#14080A] leading-[1.08] tracking-[-0.025em] mb-6">
-            Handmade candles, crochet blooms, and gift hampers.
+            Handmade soy candles, crochet flowers, and gift hampers.
           </h1>
 
           <p className="text-base sm:text-lg text-[#241517] leading-relaxed max-w-2xl mx-auto mb-8 font-sans">
-            Small batches poured with golden soy wax, floral stems crocheted petal by petal
-            from combed cotton, and customized gift crates. Made in our Bangalore studio and
-            packed with silk ribbon.
+            Small batches poured with pure golden soy wax, crochet flowers stitched petal by petal
+            from combed cotton, and curated birthday, Valentine&apos;s, and anniversary gift boxes.
+            Made in our Bangalore studio and tied with silk ribbon.
           </p>
 
           {/* Action CTAs */}
@@ -126,7 +126,7 @@ export function Hero() {
               <div className="absolute bottom-5 left-5 right-5 flex items-end justify-between text-white">
                 <div>
                   <h3 className="font-serif text-2xl sm:text-3xl font-medium sm:font-semibold leading-tight text-white mb-1">
-                    Crochet Blooms & Bouquets
+                    Crochet Flowers &amp; Bouquets
                   </h3>
                   <div className="text-xs text-[#F2E8DC] font-sans font-medium">
                     Combed milk cotton / black & gold luxury wrap

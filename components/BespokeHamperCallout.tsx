@@ -21,9 +21,10 @@ export function BespokeHamperCallout() {
             </h2>
 
             <p className="text-sm sm:text-base text-[#241517] leading-relaxed mb-8 font-sans">
-              Hand-select any botanical soy candle, choose your everlasting crochet stems,
+              Hand-select any botanical soy candle, choose your everlasting crochet flowers,
               and our Bangalore studio will pack it in a rigid keepsake box tied with signature
-              silk ribbon and a handwritten message card.
+              silk ribbon and a handwritten message card—thoughtfully curated for birthday gifts,
+              Valentine&apos;s Day surprises, and anniversaries.
             </p>
 
             <div className="flex flex-wrap items-center gap-6">

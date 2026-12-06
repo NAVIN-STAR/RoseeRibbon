@@ -55,6 +55,11 @@ export function Footer() {
                   Bespoke Studio Boxes
                 </a>
               </li>
+              <li>
+                <a href="#gifting-guide" className="hover:text-[#4A121A] transition-colors">
+                  Birthday &amp; Valentine Gift Guide
+                </a>
+              </li>
             </ul>
           </div>
 
