@@ -21,25 +21,10 @@ import {
 import { useCart } from "@/context/CartContext";
 import { CustomHamperItem, CustomHamperLineItem, Product, ProductVariant } from "@/types/product";
 import { formatPrice } from "@/lib/utils";
-import { products } from "@/data/products";
+import { products, HAMPER_PACKAGING_OPTIONS } from "@/data/products";
 
 // Compulsory Step 1 Packaging Options
-const PACKAGING_OPTIONS: CustomHamperItem[] = [
-  {
-    id: "box-signature",
-    name: "Classic Presentation Gift Box",
-    price: 149,
-    tag: "Signature White & Kraft",
-    image: "/images/hampers/signature-box.jpg",
-  },
-  {
-    id: "box-premium",
-    name: "Deluxe Keepsake Box with Satin Bow",
-    price: 249,
-    tag: "Deluxe Pink Keepsake",
-    image: "/images/hampers/premium-box.jpg",
-  },
-];
+const PACKAGING_OPTIONS: CustomHamperItem[] = HAMPER_PACKAGING_OPTIONS;
 
 // Derived Catalog Groups
 const CANDLE_PRODUCTS = products.filter((p) => p.category === "candles");

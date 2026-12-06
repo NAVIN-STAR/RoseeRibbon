@@ -1,7 +1,16 @@
 "use client";
 
 import React, { createContext, useContext, useEffect, useState } from "react";
-import { CartItem, CategoryId, CustomHamperDetails, Product, ProductVariant, DeliveryAddress } from "@/types/product";
+import {
+  CartItem,
+  CategoryId,
+  CustomHamperDetails,
+  CustomHamperLineItem,
+  DeliveryAddress,
+  Product,
+  ProductVariant,
+} from "@/types/product";
+import { products, HAMPER_PACKAGING_OPTIONS } from "@/data/products";
 
 interface CartContextType {
   items: CartItem[];
@@ -54,6 +63,151 @@ const CartContext = createContext<CartContextType | undefined>(undefined);
 
 const CART_STORAGE_KEY = "rosee_ribbon_cart_v1";
 const ADDRESS_STORAGE_KEY = "rosee_ribbon_address_v1";
+const MESSAGE_STORAGE_KEY = "rosee_ribbon_message_v1";
+
+/**
+ * Syncs a saved custom hamper line item (id format: `productId` or `productId__variantId`)
+ * against the latest catalog data, returning null if the product/variant was removed or out of stock.
+ */
+function syncHamperLineItem(line: CustomHamperLineItem): CustomHamperLineItem | null {
+  if (!line?.item?.id || typeof line.quantity !== "number" || line.quantity <= 0) {
+    return null;
+  }
+  const [productId, variantIdFromKey] = line.item.id.split("__");
+  const liveProduct = products.find((p) => p.id === productId);
+  if (!liveProduct) return null;
+
+  const variantId = line.item.variantId || variantIdFromKey;
+  if (variantId) {
+    const liveVariant = liveProduct.variants?.find((v) => v.id === variantId);
+    if (!liveVariant || !liveVariant.inStock) return null;
+    return {
+      quantity: line.quantity,
+      item: {
+        ...line.item,
+        id: `${liveProduct.id}__${liveVariant.id}`,
+        name: `${liveProduct.name} (${liveVariant.name})`,
+        price: liveVariant.price,
+        image: liveVariant.image || liveProduct.image,
+        tag: liveVariant.name,
+        color: liveVariant.name,
+        variantId: liveVariant.id,
+        variantName: liveVariant.name,
+      },
+    };
+  }
+
+  return {
+    quantity: line.quantity,
+    item: {
+      ...line.item,
+      id: liveProduct.id,
+      name: liveProduct.name,
+      price: liveProduct.basePrice,
+      image: liveProduct.image,
+    },
+  };
+}
+
+/**
+ * Reconciles persisted localStorage cart items against the live product catalog
+ * so prices, titles, images, and availability are always up to date.
+ */
+function syncCartWithCatalog(rawItems: unknown): CartItem[] {
+  if (!Array.isArray(rawItems)) return [];
+
+  const synced: CartItem[] = [];
+
+  for (const raw of rawItems) {
+    const item = raw as CartItem;
+    if (!item?.product?.id || typeof item.quantity !== "number" || item.quantity <= 0) {
+      continue;
+    }
+
+    // 1. Custom Curated Hamper
+    if (item.customHamperDetails) {
+      const h = item.customHamperDetails;
+      const livePackaging =
+        HAMPER_PACKAGING_OPTIONS.find((pkg) => pkg.id === h.packaging?.id) || h.packaging;
+      if (!livePackaging) continue;
+
+      const syncedCandles = (h.candles || [])
+        .map(syncHamperLineItem)
+        .filter((x): x is CustomHamperLineItem => x !== null);
+      const syncedFlowers = (h.crochetFlowers || [])
+        .map(syncHamperLineItem)
+        .filter((x): x is CustomHamperLineItem => x !== null);
+      const syncedAddons = (h.addons || []).filter(
+        (a) => a?.item?.id && typeof a.quantity === "number" && a.quantity > 0
+      );
+
+      const candleCount = syncedCandles.reduce((s, c) => s + c.quantity, 0);
+      const flowerCount = syncedFlowers.reduce((s, f) => s + f.quantity, 0);
+      const addonCount = syncedAddons.reduce((s, a) => s + a.quantity, 0);
+      if (candleCount + flowerCount + addonCount === 0) continue;
+
+      const summaries: string[] = [];
+      if (candleCount > 0) summaries.push(`${candleCount} ${candleCount === 1 ? "Candle" : "Candles"}`);
+      if (flowerCount > 0) summaries.push(`${flowerCount} ${flowerCount === 1 ? "Bloom" : "Blooms"}`);
+      if (addonCount > 0) summaries.push(`${addonCount} ${addonCount === 1 ? "Extra" : "Extras"}`);
+
+      const updatedTotal =
+        livePackaging.price +
+        syncedCandles.reduce((s, c) => s + c.item.price * c.quantity, 0) +
+        syncedFlowers.reduce((s, f) => s + f.item.price * f.quantity, 0) +
+        syncedAddons.reduce((s, a) => s + a.item.price * a.quantity, 0);
+
+      synced.push({
+        ...item,
+        product: {
+          ...item.product,
+          name: `Custom Hamper (${livePackaging.name})`,
+          basePrice: updatedTotal,
+          shortDescription: `Curated with ${summaries.join(", ")}.`,
+          image: livePackaging.image || item.product.image,
+        },
+        customHamperDetails: {
+          ...h,
+          packaging: livePackaging,
+          candles: syncedCandles,
+          crochetFlowers: syncedFlowers,
+          addons: syncedAddons,
+        },
+      });
+      continue;
+    }
+
+    // 2. Standard Catalog Product
+    const liveProduct = products.find((p) => p.id === item.product.id);
+    if (!liveProduct) continue;
+
+    let syncedVariant = item.selectedVariant;
+    if (syncedVariant) {
+      const liveVariant = liveProduct.variants?.find((v) => v.id === syncedVariant?.id);
+      if (liveVariant) {
+        if (!liveVariant.inStock) continue;
+        syncedVariant = liveVariant;
+      } else if (liveProduct.category === "hampers") {
+        // Pre-built hampers store custom color combinations as dynamic variants
+        syncedVariant = {
+          ...syncedVariant,
+          price: liveProduct.basePrice,
+          image: liveProduct.image,
+        };
+      } else {
+        continue;
+      }
+    }
+
+    synced.push({
+      ...item,
+      product: liveProduct,
+      selectedVariant: syncedVariant,
+    });
+  }
+
+  return synced;
+}
 
 const defaultDeliveryAddress: DeliveryAddress = {
   fullName: "",
@@ -77,19 +231,24 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const [deliveryAddress, setDeliveryAddress] = useState<DeliveryAddress>(defaultDeliveryAddress);
   const [mounted, setMounted] = useState(false);
 
-  // Load from localStorage on mount
+  // Load from localStorage on mount and sync with live catalog
   useEffect(() => {
     setMounted(true);
     try {
       const saved = localStorage.getItem(CART_STORAGE_KEY);
       if (saved) {
-        setItems(JSON.parse(saved));
+        const parsed = JSON.parse(saved);
+        setItems(syncCartWithCatalog(parsed));
       }
       const savedAddr = localStorage.getItem(ADDRESS_STORAGE_KEY);
       if (savedAddr) {
         const parsed = JSON.parse(savedAddr);
         setDeliveryAddress(parsed);
         if (parsed.pincode) setPincode(parsed.pincode);
+      }
+      const savedMsg = localStorage.getItem(MESSAGE_STORAGE_KEY);
+      if (savedMsg) {
+        setCustomMessage(savedMsg);
       }
     } catch {
       // Ignore errors reading localStorage
@@ -105,6 +264,16 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       // Ignore errors writing to localStorage
     }
   }, [items, mounted]);
+
+  // Save cart card message to localStorage
+  useEffect(() => {
+    if (!mounted) return;
+    try {
+      localStorage.setItem(MESSAGE_STORAGE_KEY, customMessage);
+    } catch {
+      // Ignore errors writing to localStorage
+    }
+  }, [customMessage, mounted]);
 
   // Save address to localStorage
   useEffect(() => {

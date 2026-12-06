@@ -1,4 +1,21 @@
-import { Product } from "@/types/product";
+import { CustomHamperItem, Product } from "@/types/product";
+
+export const HAMPER_PACKAGING_OPTIONS: CustomHamperItem[] = [
+  {
+    id: "box-signature",
+    name: "Classic Presentation Gift Box",
+    price: 149,
+    tag: "Signature White & Kraft",
+    image: "/images/hampers/signature-box.jpg",
+  },
+  {
+    id: "box-premium",
+    name: "Deluxe Keepsake Box with Satin Bow",
+    price: 249,
+    tag: "Deluxe Pink Keepsake",
+    image: "/images/hampers/premium-box.jpg",
+  },
+];
 
 export const products: Product[] = [
   // ==================== CANDLES (6 ARTISANAL CREATIONS) ====================
