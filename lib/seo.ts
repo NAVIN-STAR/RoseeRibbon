@@ -45,32 +45,55 @@ export function getStructuredDataJsonLd() {
   const storeId = `${SITE_URL}/#store`;
   const websiteId = `${SITE_URL}/#website`;
 
-  const productItems = products.map((product, index) => ({
-    "@type": "ListItem",
-    position: index + 1,
-    item: {
-      "@type": "Product",
-      name: product.name,
-      description: product.description,
-      image: `${SITE_URL}${product.image}`,
-      sku: product.id,
-      category: product.categoryLabel,
-      brand: {
-        "@type": "Brand",
-        name: BRAND_NAME,
-      },
-      offers: {
-        "@type": "Offer",
-        url: `${SITE_URL}/#catalog`,
-        priceCurrency: "INR",
-        price: product.basePrice,
-        availability: "https://schema.org/InStock",
-        seller: {
-          "@id": storeId,
+  const sharedReturnPolicy = {
+    "@type": "MerchantReturnPolicy",
+    applicableCountry: "IN",
+    returnPolicyCategory: "https://schema.org/MerchantReturnNotPermitted",
+  };
+
+  const productItems = products.map((product, index) => {
+    const productUrl = `${SITE_URL}/#${product.slug}`;
+    return {
+      "@type": "ListItem",
+      position: index + 1,
+      item: {
+        "@type": "Product",
+        name: product.name,
+        url: productUrl,
+        description: product.description,
+        image: `${SITE_URL}${product.image}`,
+        sku: product.id,
+        category: product.categoryLabel,
+        brand: {
+          "@type": "Brand",
+          name: BRAND_NAME,
+        },
+        offers: {
+          "@type": "Offer",
+          url: productUrl,
+          priceCurrency: "INR",
+          price: product.basePrice,
+          availability: "https://schema.org/InStock",
+          hasMerchantReturnPolicy: sharedReturnPolicy,
+          shippingDetails: {
+            "@type": "OfferShippingDetails",
+            shippingRate: {
+              "@type": "MonetaryAmount",
+              value: product.basePrice >= 999 ? 0 : 100,
+              currency: "INR",
+            },
+            shippingDestination: {
+              "@type": "DefinedRegion",
+              addressCountry: "IN",
+            },
+          },
+          seller: {
+            "@id": storeId,
+          },
         },
       },
-    },
-  }));
+    };
+  });
 
   return {
     "@context": "https://schema.org",

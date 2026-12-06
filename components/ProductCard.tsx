@@ -90,8 +90,9 @@ export function ProductCard({ product, onQuickView }: ProductCardProps) {
 
   return (
     <div
+      id={product.slug}
       onClick={() => onQuickView(product, selectedVariant)}
-      className="group relative bg-white rounded-[24px] p-3 sm:p-4 border border-[#E8DFD3] shadow-subtle hover:shadow-card transition-all duration-300 flex flex-col justify-between cursor-pointer"
+      className="group relative bg-white rounded-[24px] p-3 sm:p-4 border border-[#E8DFD3] shadow-subtle hover:shadow-card transition-all duration-300 flex flex-col justify-between cursor-pointer scroll-mt-24"
     >
       {/* Image Container */}
       <div className="relative aspect-[4/4.8] w-full rounded-[18px] overflow-hidden bg-[#F5EFE6] mb-3.5 select-none">
