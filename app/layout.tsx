@@ -36,6 +36,8 @@ export const metadata: Metadata = {
     "handmade candles Bangalore",
     "crochet flowers",
     "crochet flower bouquet",
+    "crochet keychains",
+    "handmade accessories",
     "everlasting bouquets",
     "gift hampers",
     "birthday gift",

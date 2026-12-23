@@ -6,6 +6,8 @@ export type CategoryId =
   | 'crochet-bouquets' 
   | 'bouquet-1' 
   | 'bouquet-3' 
+  | 'accessories'
+  | 'accessory-keychains'
   | 'hampers';
 
 export interface ProductVariant {
@@ -13,6 +15,7 @@ export interface ProductVariant {
   name: string;
   price: number;
   inStock: boolean;
+  colorHex?: string;
   image?: string;
   images?: string[];
 }
@@ -45,9 +48,10 @@ export interface Product {
   id: string;
   slug: string;
   name: string;
-  category: 'candles' | 'crochet-flowers' | 'hampers';
+  category: 'candles' | 'crochet-flowers' | 'accessories' | 'hampers';
   crochetSubcategory?: 'single' | 'bouquet';
   bouquetType?: '1-flower' | '3-flower';
+  accessorySubcategory?: 'keychains';
   categoryLabel: string;
   shortDescription: string;
   description: string;

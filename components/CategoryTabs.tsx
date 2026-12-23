@@ -14,6 +14,7 @@ const mainCategories: { id: CategoryId; label: string }[] = [
   { id: "all", label: "All Works" },
   { id: "candles", label: "Soy Candles" },
   { id: "crochet-flowers", label: "Crochet Blooms" },
+  { id: "accessories", label: "Accessories" },
   { id: "hampers", label: "Hampers" },
 ];
 
@@ -24,6 +25,11 @@ const crochetSubcategories: { id: CategoryId; label: string }[] = [
   { id: "bouquet-3", label: "Multi-Flower Bouquet" },
 ];
 
+const accessorySubcategories: { id: CategoryId; label: string }[] = [
+  { id: "accessories", label: "All Accessories" },
+  { id: "accessory-keychains", label: "Keychains" },
+];
+
 export function CategoryTabs({ activeCategory, onSelectCategory, counts }: CategoryTabsProps) {
   const isCrochetActive =
     activeCategory === "crochet-flowers" ||
@@ -32,21 +38,32 @@ export function CategoryTabs({ activeCategory, onSelectCategory, counts }: Categ
     activeCategory === "bouquet-1" ||
     activeCategory === "bouquet-3";
 
+  const isAccessoriesActive =
+    activeCategory === "accessories" || activeCategory === "accessory-keychains";
+
+  const activeSubcategories = isCrochetActive
+    ? crochetSubcategories
+    : isAccessoriesActive
+    ? accessorySubcategories
+    : null;
+
   return (
     <div className="flex flex-col items-center my-8 px-4">
-      {/* Primary Category Bar (Clean 4 Core Atelier Collections) */}
+      {/* Primary Category Bar */}
       <div className="inline-flex p-1 bg-white rounded-full border border-[#D5C7B7] shadow-subtle gap-1 overflow-x-auto no-scrollbar max-w-full">
         {mainCategories.map((cat) => {
           const isSelected =
             cat.id === "crochet-flowers"
               ? isCrochetActive
+              : cat.id === "accessories"
+              ? isAccessoriesActive
               : activeCategory === cat.id;
 
           return (
             <button
               key={cat.id}
               onClick={() => onSelectCategory(cat.id)}
-              className={`relative px-5 sm:px-6 py-2 rounded-full text-xs font-sans tracking-wide transition-colors whitespace-nowrap select-none flex items-center gap-2 ${
+              className={`relative px-4 sm:px-6 py-2 rounded-full text-xs font-sans tracking-wide transition-colors whitespace-nowrap select-none flex items-center gap-2 ${
                 isSelected ? "text-white font-semibold" : "text-[#2D1C1F] font-medium hover:text-[#14080A]"
               }`}
             >
@@ -70,15 +87,16 @@ export function CategoryTabs({ activeCategory, onSelectCategory, counts }: Categ
         })}
       </div>
 
-      {/* Crochet Subcategory Tabs (Smoothly revealed when Crochet Blooms is active) */}
-      {isCrochetActive && (
+      {/* Subcategory Tabs (Smoothly revealed for Crochet Blooms & Accessories) */}
+      {activeSubcategories && (
         <motion.div
+          key={isCrochetActive ? "crochet-sub" : "accessories-sub"}
           initial={{ opacity: 0, y: -6 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.2 }}
           className="flex items-center gap-1.5 mt-3.5 p-1 bg-[#FAF6F0] border border-[#D5C7B7] rounded-full shadow-inner overflow-x-auto no-scrollbar max-w-full"
         >
-          {crochetSubcategories.map((sub) => {
+          {activeSubcategories.map((sub) => {
             const isSubSelected =
               sub.id === "crochet-flowers"
                 ? activeCategory === "crochet-flowers" || activeCategory === "crochet-bouquets"

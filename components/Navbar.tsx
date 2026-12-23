@@ -157,6 +157,13 @@ export function Navbar() {
               </button>
 
               <button
+                onClick={(e) => handleNavClick("accessories", e)}
+                className="text-xs uppercase tracking-wider font-semibold text-[#2D1C1F] hover:text-[#4A121A] transition-colors py-1"
+              >
+                Accessories
+              </button>
+
+              <button
                 onClick={(e) => handleNavClick("hampers", e)}
                 className="text-xs uppercase tracking-wider font-semibold text-[#2D1C1F] hover:text-[#4A121A] transition-colors py-1"
               >
@@ -179,7 +186,7 @@ export function Navbar() {
                       setIsSearchOpen(true);
                     }}
                     onFocus={() => setIsSearchOpen(true)}
-                    placeholder="Search candles, blooms, hampers..."
+                    placeholder="Search candles, blooms, keychains, hampers..."
                     className="w-44 md:w-56 lg:w-64 focus:w-72 transition-all duration-300 text-xs pl-8 pr-7 py-2 rounded-full border border-[#D5C7B7] bg-white/95 focus:bg-white text-[#14080A] placeholder-[#8C7A7C] focus:outline-none focus:border-[#4A121A] focus:ring-1 focus:ring-[#4A121A] shadow-2xs font-sans"
                   />
                   {searchQuery && (
@@ -356,6 +363,12 @@ export function Navbar() {
                 className="block w-full text-left py-2 text-sm uppercase tracking-wider font-semibold text-[#2D1C1F] hover:text-[#4A121A] transition-colors"
               >
                 Crochet Blooms
+              </button>
+              <button
+                onClick={() => handleNavClick("accessories")}
+                className="block w-full text-left py-2 text-sm uppercase tracking-wider font-semibold text-[#2D1C1F] hover:text-[#4A121A] transition-colors"
+              >
+                Accessories &amp; Keychains
               </button>
               <button
                 onClick={() => handleNavClick("hampers")}

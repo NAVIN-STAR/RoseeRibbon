@@ -3,11 +3,12 @@
 import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, Check, MessageCircle, ShoppingBag, Flame, Flower2, Gift, ChevronLeft, ChevronRight } from "lucide-react";
+import { X, Check, MessageCircle, ShoppingBag, Flame, Flower2, Gift, KeyRound, ChevronLeft, ChevronRight } from "lucide-react";
 import { Product, ProductVariant } from "@/types/product";
 import { formatPrice } from "@/lib/utils";
 import { getSingleProductWhatsAppUrl } from "@/lib/whatsapp";
 import { useCart } from "@/context/CartContext";
+import { ColorDot, HAMPER_COLOR_HEX } from "./ColorDot";
 
 interface ProductModalProps {
   product: Product | null;
@@ -203,6 +204,7 @@ export function ProductModal({ product, initialVariant, onClose }: ProductModalP
               <div className="text-[11px] font-sans font-bold tracking-wider uppercase text-[#4A121A] mb-1.5 flex items-center gap-1.5">
                 {product.category === "candles" && <Flame className="w-3.5 h-3.5 text-[#4A121A]" />}
                 {product.category === "crochet-flowers" && <Flower2 className="w-3.5 h-3.5 text-[#4A121A]" />}
+                {product.category === "accessories" && <KeyRound className="w-3.5 h-3.5 text-[#4A121A]" />}
                 {product.category === "hampers" && <Gift className="w-3.5 h-3.5 text-[#4A121A]" />}
                 <span>{product.categoryLabel}</span>
               </div>
@@ -261,6 +263,18 @@ export function ProductModal({ product, initialVariant, onClose }: ProductModalP
                 </div>
               )}
 
+              {product.category === "accessories" && (product.yarnMaterial || product.stemLength) && (
+                <div className="bg-white rounded-2xl p-4 border border-[#E8DFD3] mb-4 text-xs space-y-1.5 font-sans">
+                  <div className="font-bold text-[#14080A]">Accessory Craft Details:</div>
+                  {product.yarnMaterial && (
+                    <div className="text-[#14080A] font-medium">Material: {product.yarnMaterial}</div>
+                  )}
+                  {product.stemLength && (
+                    <div className="text-[#14080A] font-medium">Dimensions: {product.stemLength}</div>
+                  )}
+                </div>
+              )}
+
               {product.category === "hampers" && product.hamperContents && (
                 <div className="bg-white rounded-2xl p-4 border border-[#E8DFD3] mb-4 text-xs space-y-2 font-sans">
                   <div className="font-bold text-[#14080A]">What is inside this Hamper:</div>
@@ -296,13 +310,14 @@ export function ProductModal({ product, initialVariant, onClose }: ProductModalP
                             key={color}
                             type="button"
                             onClick={() => setHamperPeonyColor(color)}
-                            className={`px-3 py-1.5 rounded-full text-xs font-sans transition-all ${
+                            className={`px-3 py-1.5 rounded-full text-xs font-sans transition-all inline-flex items-center gap-1.5 ${
                               isSelected
                                 ? "bg-[#4A121A] text-white font-semibold shadow-xs"
                                 : "bg-[#FAF6F0] text-[#14080A] font-medium border border-[#D5C7B7] hover:border-[#4A121A]"
                             }`}
                           >
-                            {color}
+                            <ColorDot hex={HAMPER_COLOR_HEX[color]} isSelected={isSelected} />
+                            <span>{color}</span>
                           </button>
                         );
                       })}
@@ -323,13 +338,14 @@ export function ProductModal({ product, initialVariant, onClose }: ProductModalP
                             key={color}
                             type="button"
                             onClick={() => setHamperDaisyColor(color)}
-                            className={`px-3 py-1.5 rounded-full text-xs font-sans transition-all ${
+                            className={`px-3 py-1.5 rounded-full text-xs font-sans transition-all inline-flex items-center gap-1.5 ${
                               isSelected
                                 ? "bg-[#4A121A] text-white font-semibold shadow-xs"
                                 : "bg-[#FAF6F0] text-[#14080A] font-medium border border-[#D5C7B7] hover:border-[#4A121A]"
                             }`}
                           >
-                            {color}
+                            <ColorDot hex={HAMPER_COLOR_HEX[color]} isSelected={isSelected} />
+                            <span>{color}</span>
                           </button>
                         );
                       })}
@@ -406,29 +422,35 @@ export function ProductModal({ product, initialVariant, onClose }: ProductModalP
               )}
 
               {/* Standard Variants Selector for Non-Hampers */}
-              {!isHamper && product.variants && product.variants.length > 1 && (
+              {!isHamper &&
+                product.variants &&
+                (product.variants.length > 1 || product.crochetSubcategory === "single") && (
                 <div className="mb-5">
                   <label className="block text-xs font-sans font-bold text-[#14080A] mb-2">
-                    {product.category === "candles"
+                    {product.crochetSubcategory === "single"
+                      ? "Choose Color:"
+                      : product.category === "candles" || product.category === "accessories"
                       ? "Choose Color / Option:"
-                      : product.allowStemCount
-                      ? "Select Stem Quantity:"
                       : "Choose Option / Arrangement:"}
                   </label>
                   <div className="flex flex-wrap gap-2">
-                    {product.variants.map((v) => (
-                      <button
-                        key={v.id}
-                        onClick={() => handleSelectVariant(v)}
-                        className={`px-3 py-1.5 rounded-full text-xs font-sans transition-all ${
-                          selectedVariant?.id === v.id
-                            ? "bg-[#4A121A] text-white font-semibold shadow-xs"
-                            : "bg-white text-[#14080A] font-medium border border-[#D5C7B7] hover:border-[#4A121A]"
-                        }`}
-                      >
-                        {v.name} &bull; {formatPrice(v.price)}
-                      </button>
-                    ))}
+                    {product.variants.map((v) => {
+                      const isVarSelected = selectedVariant?.id === v.id;
+                      return (
+                        <button
+                          key={v.id}
+                          onClick={() => handleSelectVariant(v)}
+                          className={`px-3 py-1.5 rounded-full text-xs font-sans transition-all inline-flex items-center gap-1.5 ${
+                            isVarSelected
+                              ? "bg-[#4A121A] text-white font-semibold shadow-xs"
+                              : "bg-white text-[#14080A] font-medium border border-[#D5C7B7] hover:border-[#4A121A]"
+                          }`}
+                        >
+                          <ColorDot hex={v.colorHex} isSelected={isVarSelected} size="md" />
+                          <span>{v.name} &bull; {formatPrice(v.price)}</span>
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
               )}

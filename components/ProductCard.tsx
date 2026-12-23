@@ -2,10 +2,11 @@
 
 import React, { useState } from "react";
 import Image from "next/image";
-import { Plus, Eye, ChevronLeft, ChevronRight, Minus } from "lucide-react";
+import { Plus, ChevronLeft, ChevronRight, Minus } from "lucide-react";
 import { Product, ProductVariant } from "@/types/product";
 import { formatPrice } from "@/lib/utils";
 import { useCart } from "@/context/CartContext";
+import { ColorDot, HAMPER_COLOR_HEX } from "./ColorDot";
 
 interface ProductCardProps {
   product: Product;
@@ -156,13 +157,6 @@ export function ProductCard({ product, onQuickView }: ProductCardProps) {
             </div>
           </>
         )}
-
-        {/* Quick View Hover Overlay */}
-        <div className="absolute inset-0 bg-black/10 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center pointer-events-none">
-          <span className="bg-white text-[#1F1315] text-xs font-sans font-medium px-3.5 py-1.5 rounded-full shadow-md flex items-center gap-1.5 transform translate-y-2 group-hover:translate-y-0 transition-transform">
-            <Eye className="w-3.5 h-3.5 text-[#4A121A]" /> View Details
-          </span>
-        </div>
       </div>
 
       {/* Content Section */}
@@ -195,11 +189,14 @@ export function ProductCard({ product, onQuickView }: ProductCardProps) {
             </div>
           )}
 
-          {/* Single Flowers: Stem Count Option Selector */}
-          {product.allowStemCount && product.variants && product.variants.length > 1 && (
+          {/* Color & Option Selector (Single Flowers, Candles & Accessories) */}
+          {product.variants &&
+            ((product.crochetSubcategory === "single" && product.variants.length >= 1) ||
+              ((product.category === "candles" || product.category === "accessories") &&
+                product.variants.length > 1)) && (
             <div className="mb-3">
               <div className="text-[10px] font-sans uppercase font-bold text-[#4A121A] mb-1.5">
-                Stem Quantity:
+                {product.crochetSubcategory === "single" ? "Color Option:" : "Choose Color / Option:"}
               </div>
               <div className="flex flex-wrap gap-1.5">
                 {product.variants.map((v) => {
@@ -208,40 +205,14 @@ export function ProductCard({ product, onQuickView }: ProductCardProps) {
                     <button
                       key={v.id}
                       onClick={(e) => handleSelectVariant(e, v)}
-                      className={`px-2.5 py-1 rounded-lg text-[11px] font-sans transition-all ${
+                      className={`px-2.5 py-1 rounded-lg text-[11px] font-sans transition-all inline-flex items-center gap-1.5 ${
                         isSelected
                           ? "bg-[#4A121A] text-white font-semibold shadow-xs"
                           : "bg-[#FAF6F0] text-[#14080A] font-medium border border-[#D5C7B7] hover:border-[#4A121A]"
                       }`}
                     >
-                      {v.name}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          )}
-
-          {/* Candles: Color & Option Selector */}
-          {product.category === "candles" && product.variants && product.variants.length > 1 && (
-            <div className="mb-3">
-              <div className="text-[10px] font-sans uppercase font-bold text-[#4A121A] mb-1.5">
-                Choose Color / Option:
-              </div>
-              <div className="flex flex-wrap gap-1.5">
-                {product.variants.map((v) => {
-                  const isSelected = selectedVariant?.id === v.id;
-                  return (
-                    <button
-                      key={v.id}
-                      onClick={(e) => handleSelectVariant(e, v)}
-                      className={`px-2.5 py-1 rounded-lg text-[11px] font-sans transition-all ${
-                        isSelected
-                          ? "bg-[#4A121A] text-white font-semibold shadow-xs"
-                          : "bg-[#FAF6F0] text-[#14080A] font-medium border border-[#D5C7B7] hover:border-[#4A121A]"
-                      }`}
-                    >
-                      {v.name}
+                      <ColorDot hex={v.colorHex} isSelected={isSelected} />
+                      <span>{v.name}</span>
                     </button>
                   );
                 })}
@@ -296,13 +267,14 @@ export function ProductCard({ product, onQuickView }: ProductCardProps) {
                           e.stopPropagation();
                           setHamperPeonyColor(color);
                         }}
-                        className={`px-2 py-0.5 rounded-md text-[10px] font-sans transition-all ${
+                        className={`px-2 py-0.5 rounded-md text-[10px] font-sans transition-all inline-flex items-center gap-1.5 ${
                           isSelected
                             ? "bg-[#4A121A] text-white font-semibold shadow-xs"
                             : "bg-white text-[#14080A] font-medium border border-[#D5C7B7] hover:border-[#4A121A]"
                         }`}
                       >
-                        {color}
+                        <ColorDot hex={HAMPER_COLOR_HEX[color]} isSelected={isSelected} />
+                        <span>{color}</span>
                       </button>
                     );
                   })}
@@ -326,13 +298,14 @@ export function ProductCard({ product, onQuickView }: ProductCardProps) {
                           e.stopPropagation();
                           setHamperDaisyColor(color);
                         }}
-                        className={`px-2 py-0.5 rounded-md text-[10px] font-sans transition-all ${
+                        className={`px-2 py-0.5 rounded-md text-[10px] font-sans transition-all inline-flex items-center gap-1.5 ${
                           isSelected
                             ? "bg-[#4A121A] text-white font-semibold shadow-xs"
                             : "bg-white text-[#14080A] font-medium border border-[#D5C7B7] hover:border-[#4A121A]"
                         }`}
                       >
-                        {color}
+                        <ColorDot hex={HAMPER_COLOR_HEX[color]} isSelected={isSelected} />
+                        <span>{color}</span>
                       </button>
                     );
                   })}

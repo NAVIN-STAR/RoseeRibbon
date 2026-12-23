@@ -47,6 +47,11 @@ export function Footer() {
               </li>
               <li>
                 <a href="#catalog" className="hover:text-[#4A121A] transition-colors">
+                  Accessories &amp; Keychains
+                </a>
+              </li>
+              <li>
+                <a href="#catalog" className="hover:text-[#4A121A] transition-colors">
                   Curated Hampers
                 </a>
               </li>

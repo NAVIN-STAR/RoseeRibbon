@@ -9,6 +9,7 @@ import { formatPrice } from "@/lib/utils";
 import { getCartOrderWhatsAppUrl, generateOrderId } from "@/lib/whatsapp";
 import { logOrderToGoogleSheet } from "@/lib/orderLogger";
 import { products } from "@/data/products";
+import { ColorDot } from "./ColorDot";
 
 export function CartDrawer() {
   const {
@@ -299,7 +300,11 @@ export function CartDrawer() {
 
                                 {(matchingVariant || item.selectedVariant) && (
                                   <div className="text-[11px] text-[#4A3538] font-semibold mt-0.5 flex items-center gap-1.5">
-                                    <span className="w-1.5 h-1.5 rounded-full bg-[#4A121A]/70" />
+                                    {(matchingVariant || item.selectedVariant)?.colorHex ? (
+                                      <ColorDot hex={(matchingVariant || item.selectedVariant)?.colorHex} />
+                                    ) : (
+                                      <span className="w-1.5 h-1.5 rounded-full bg-[#4A121A]/70" />
+                                    )}
                                     <span>{(matchingVariant || item.selectedVariant)?.name}</span>
                                   </div>
                                 )}

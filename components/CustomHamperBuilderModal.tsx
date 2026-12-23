@@ -22,6 +22,7 @@ import { useCart } from "@/context/CartContext";
 import { CustomHamperItem, CustomHamperLineItem, Product, ProductVariant } from "@/types/product";
 import { formatPrice } from "@/lib/utils";
 import { products, HAMPER_PACKAGING_OPTIONS } from "@/data/products";
+import { ColorDot } from "./ColorDot";
 
 // Compulsory Step 1 Packaging Options
 const PACKAGING_OPTIONS: CustomHamperItem[] = HAMPER_PACKAGING_OPTIONS;
@@ -47,12 +48,13 @@ export function CustomHamperBuilderModal() {
   const [selectedVariants, setSelectedVariants] = useState<Record<string, string>>({
     "candle-sculpted-peony": "peony-crimson",
     "candle-meadow-daisy": "daisy-white",
+    "crochet-single-rose": "rose-crimson",
   });
 
   // Quantities for items (key: productId__variantId, or productId, or addon__addonId)
   const [quantities, setQuantities] = useState<Record<string, number>>({
     "candle-sculpted-peony__peony-crimson": 1,
-    "crochet-single-rose": 1,
+    "crochet-single-rose__rose-crimson": 1,
   });
 
   // Search & Filter Tabs
@@ -324,6 +326,7 @@ export function CustomHamperBuilderModal() {
                           : "bg-white text-[#14080A] font-medium border border-[#D5C7B7] hover:border-[#4A121A]"
                       }`}
                     >
+                      <ColorDot hex={v.colorHex} isSelected={isVarSelected} />
                       <span>{v.name}</span>
                       {varQty > 0 && (
                         <span

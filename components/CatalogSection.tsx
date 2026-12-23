@@ -2,7 +2,7 @@
 
 import React, { useMemo, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Gift, ArrowRight, Search, X } from "lucide-react";
+import { Gift, ArrowRight, Search, X, KeyRound } from "lucide-react";
 import { products } from "@/data/products";
 import { CategoryId, Product } from "@/types/product";
 import { CategoryTabs } from "./CategoryTabs";
@@ -41,6 +41,10 @@ export function CatalogSection() {
       "bouquet-3": products.filter(
         (p) => p.category === "crochet-flowers" && p.bouquetType === "3-flower"
       ).length,
+      accessories: products.filter((p) => p.category === "accessories").length,
+      "accessory-keychains": products.filter(
+        (p) => p.category === "accessories" && p.accessorySubcategory === "keychains"
+      ).length,
       hampers: products.filter((p) => p.category === "hampers").length,
     };
   }, []);
@@ -68,6 +72,12 @@ export function CatalogSection() {
     } else if (activeCategory === "bouquet-3") {
       list = list.filter(
         (p) => p.category === "crochet-flowers" && p.bouquetType === "3-flower"
+      );
+    } else if (activeCategory === "accessories") {
+      list = list.filter((p) => p.category === "accessories");
+    } else if (activeCategory === "accessory-keychains") {
+      list = list.filter(
+        (p) => p.category === "accessories" && p.accessorySubcategory === "keychains"
       );
     } else if (activeCategory === "hampers") {
       list = list.filter((p) => p.category === "hampers");
@@ -128,26 +138,50 @@ export function CatalogSection() {
           </div>
         )}
 
-        {/* Empty Search State */}
+        {/* Empty Search State or Coming-Soon Category State */}
         {filteredProducts.length === 0 && (
-          <div className="text-center py-16 px-4 bg-white rounded-3xl border border-dashed border-[#D5C7B7] my-8">
-            <Search className="w-8 h-8 text-[#8C7A7C] mx-auto mb-2" />
-            <div className="font-serif text-xl text-[#14080A] font-semibold mb-1">
-              No creations match &ldquo;{catalogSearchQuery}&rdquo;
+          catalogSearchQuery.trim() ? (
+            <div className="text-center py-16 px-4 bg-white rounded-3xl border border-dashed border-[#D5C7B7] my-8">
+              <Search className="w-8 h-8 text-[#8C7A7C] mx-auto mb-2" />
+              <div className="font-serif text-xl text-[#14080A] font-semibold mb-1">
+                No creations match &ldquo;{catalogSearchQuery}&rdquo;
+              </div>
+              <p className="text-xs text-[#736163] mb-4">
+                Try checking for typos or searching for &ldquo;peony&rdquo;, &ldquo;rose&rdquo;, &ldquo;matcha&rdquo;, or &ldquo;hamper&rdquo;.
+              </p>
+              <button
+                onClick={() => {
+                  setCatalogSearchQuery("");
+                  setActiveCategory("all");
+                }}
+                className="px-5 py-2 rounded-full bg-[#4A121A] hover:bg-[#350C12] text-white text-xs font-semibold"
+              >
+                View All Creations
+              </button>
             </div>
-            <p className="text-xs text-[#736163] mb-4">
-              Try checking for typos or searching for &ldquo;peony&rdquo;, &ldquo;rose&rdquo;, &ldquo;matcha&rdquo;, or &ldquo;hamper&rdquo;.
-            </p>
-            <button
-              onClick={() => {
-                setCatalogSearchQuery("");
-                setActiveCategory("all");
-              }}
-              className="px-5 py-2 rounded-full bg-[#4A121A] hover:bg-[#350C12] text-white text-xs font-semibold"
-            >
-              View All Creations
-            </button>
-          </div>
+          ) : (
+            <div className="text-center py-16 px-4 bg-white rounded-3xl border border-dashed border-[#D5C7B7] my-8 max-w-2xl mx-auto">
+              <div className="w-12 h-12 rounded-2xl bg-[#FAF6F0] border border-[#E8DFD3] text-[#4A121A] flex items-center justify-center mx-auto mb-3">
+                <KeyRound className="w-5 h-5" />
+              </div>
+              <div className="text-[10px] font-sans font-bold uppercase tracking-wider text-[#4A121A] mb-1">
+                New Collection
+              </div>
+              <div className="font-serif text-2xl text-[#14080A] font-semibold mb-2">
+                Handcrafted Keychains &amp; Accessories Coming Soon
+              </div>
+              <p className="text-xs sm:text-sm text-[#4A3538] max-w-md mx-auto mb-5 leading-relaxed">
+                Our first batch of artisanal crochet keychains and keepsake charms is being
+                photographed in the studio. Explore our candles and everlasting blooms in the meantime.
+              </p>
+              <button
+                onClick={() => setActiveCategory("all")}
+                className="px-6 py-2.5 rounded-full bg-[#4A121A] hover:bg-[#350C12] text-white text-xs font-semibold"
+              >
+                Browse All Works
+              </button>
+            </div>
+          )
         )}
 
         {/* Product Grid */}
